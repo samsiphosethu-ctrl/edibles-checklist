@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Safe Edibles Shopping Checklist</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  body {
+    margin: 0;
+    padding: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #ffffff;
+    color: #1B3A2F;
+  }
+ 
+  .card {
+    background: #ffffff;
+    border: 1.5px solid rgba(27,58,47,0.12);
+    border-radius: 16px;
+    padding: 24px 20px 20px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+ 
+  .card-header {
+    margin-bottom: 6px;
+  }
+ 
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #7A8B82;
+    margin-bottom: 6px;
+  }
+ 
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1B3A2F;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+ 
+  .card-subtitle {
+    font-size: 13px;
+    color: #7A8B82;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+ 
+  /* Progress bar */
+  .progress-wrap {
+    background: rgba(27,58,47,0.08);
+    border-radius: 99px;
+    height: 6px;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+ 
+  .progress-bar {
+    height: 100%;
+    background: #1B3A2F;
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+ 
+  .progress-label {
+    font-size: 11px;
+    color: #7A8B82;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+ 
+  /* Checklist items */
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+ 
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #F8F6F2;
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    padding: 13px 14px;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+ 
+  .check-item:hover {
+    background: #f0ede7;
+    transform: translateY(-1px);
+  }
+ 
+  .check-item:active {
+    transform: scale(0.98);
+  }
+ 
+  .check-item.checked {
+    background: rgba(27,58,47,0.07);
+    border-color: rgba(27,58,47,0.25);
+  }
+ 
+  .check-box {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    border-radius: 6px;
+    border: 2px solid rgba(27,58,47,0.25);
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, border-color 0.2s ease;
+    margin-top: 1px;
+  }
+ 
+  .check-item.checked .check-box {
+    background: #1B3A2F;
+    border-color: #1B3A2F;
+  }
+ 
+  .check-icon {
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+ 
+  .check-item.checked .check-icon {
+    opacity: 1;
+    transform: scale(1);
+  }
+ 
+  .check-text {
+    flex: 1;
+  }
+ 
+  .check-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1B3A2F;
+    line-height: 1.3;
+    margin-bottom: 2px;
+    transition: color 0.2s;
+  }
+ 
+  .check-item.checked .check-label {
+    color: #1B3A2F;
+    text-decoration: line-through;
+    text-decoration-color: rgba(27,58,47,0.35);
+  }
+ 
+  .check-desc {
+    font-size: 12px;
+    color: #7A8B82;
+    line-height: 1.45;
+  }
+ 
+  /* Complete state */
+  .complete-msg {
+    display: none;
+    background: #1B3A2F;
+    border-radius: 12px;
+    padding: 16px 18px;
+    text-align: center;
+    animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+ 
+  .complete-msg.visible {
+    display: block;
+  }
+ 
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.92); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+ 
+  .complete-emoji {
+    font-size: 28px;
+    margin-bottom: 6px;
+    display: block;
+  }
+ 
+  .complete-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 4px;
+  }
+ 
+  .complete-body {
+    font-size: 12px;
+    color: rgba(255,255,255,0.72);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+ 
+  .complete-btn {
+    display: inline-block;
+    background: #ffffff;
+    color: #1B3A2F;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: 99px;
+    padding: 10px 22px;
+    transition: opacity 0.2s ease, transform 0.15s ease;
+  }
+ 
+  .complete-btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+ 
+  .reset-btn {
+    display: block;
+    margin: 10px auto 0;
+    background: none;
+    border: none;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+  }
+ 
+  .disclaimer {
+    font-size: 10px;
+    color: #b0b8b4;
+    text-align: center;
+    margin-top: 14px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+ 
+<div class="card">
+  <div class="card-header">
+    <p class="eyebrow">Before You Buy</p>
+    <p class="card-title">Safe Shopping Checklist</p>
+    <p class="card-subtitle">Tick every box before placing your order. Five simple things that separate a trustworthy edibles shop from a sketchy one.</p>
+  </div>
+ 
+  <div class="progress-label">
+    <span id="progress-text">0 of 5 checked</span>
+    <span id="progress-pct">0%</span>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+ 
+  <div class="checklist" id="checklist">
+ 
+    <div class="check-item" data-index="0" role="checkbox" aria-checked="false" tabindex="0">
+      <div class="check-box">
+        <svg class="check-icon" width="12" height="10" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="check-text">
+        <p class="check-label">Third-party lab results (COA)</p>
+        <p class="check-desc">Every product should have a current Certificate of Analysis from an independent lab.</p>
+      </div>
+    </div>
+ 
+    <div class="check-item" data-index="1" role="checkbox" aria-checked="false" tabindex="0">
+      <div class="check-box">
+        <svg class="check-icon" width="12" height="10" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="check-text">
+        <p class="check-label">Full ingredient list published</p>
+        <p class="check-desc">Cannabinoids, flavoring, and allergen info should all be visible on the product page.</p>
+      </div>
+    </div>
+ 
+    <div class="check-item" data-index="2" role="checkbox" aria-checked="false" tabindex="0">
+      <div class="check-box">
+        <svg class="check-icon" width="12" height="10" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="check-text">
+        <p class="check-label">Clear THC milligram amounts</p>
+        <p class="check-desc">Per piece and per package. "Potent" or "strong" with no mg amount is a red flag.</p>
+      </div>
+    </div>
+ 
+    <div class="check-item" data-index="3" role="checkbox" aria-checked="false" tabindex="0">
+      <div class="check-box">
+        <svg class="check-icon" width="12" height="10" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="check-text">
+        <p class="check-label">Transparent shipping policy</p>
+        <p class="check-desc">Delivery timelines, discreet packaging, and state eligibility should all be spelled out.</p>
+      </div>
+    </div>
+ 
+    <div class="check-item" data-index="4" role="checkbox" aria-checked="false" tabindex="0">
+      <div class="check-box">
+        <svg class="check-icon" width="12" height="10" viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 5L4.5 8.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="check-text">
+        <p class="check-label">Hemp-derived and federally compliant</p>
+        <p class="check-desc">Confirm the product meets the federal ≤0.3% Delta-9 THC dry-weight standard.</p>
+      </div>
+    </div>
+ 
+  </div>
+ 
+  <div class="complete-msg" id="completeMsg">
+    <span class="complete-emoji">✅</span>
+    <p class="complete-title">You're ready to shop.</p>
+    <p class="complete-body">Mood checks every single one of these boxes. Lab tested, clearly labeled, and federally compliant.</p>
+    <a class="complete-btn" href="https://mood.com/shop/product-category/edibles" target="_blank" rel="noopener">Browse THC Edibles at Mood</a>
+    <button class="reset-btn" id="resetBtn">Start over</button>
+  </div>
+ 
+  <p class="disclaimer">Must be 21+ to purchase. Do not drive after consuming THC. THC may cause a positive drug test result.</p>
+</div>
+ 
+<script>
+  (function () {
+    var checked = [false, false, false, false, false];
+    var items = document.querySelectorAll('.check-item');
+    var bar = document.getElementById('progressBar');
+    var progressText = document.getElementById('progress-text');
+    var progressPct = document.getElementById('progress-pct');
+    var completeMsg = document.getElementById('completeMsg');
+    var resetBtn = document.getElementById('resetBtn');
+ 
+    function update() {
+      var count = checked.filter(Boolean).length;
+      var pct = Math.round((count / checked.length) * 100);
+      bar.style.width = pct + '%';
+      progressText.textContent = count + ' of ' + checked.length + ' checked';
+      progressPct.textContent = pct + '%';
+ 
+      if (count === checked.length) {
+        completeMsg.classList.add('visible');
+      } else {
+        completeMsg.classList.remove('visible');
+      }
+    }
+ 
+    function toggle(index) {
+      checked[index] = !checked[index];
+      var item = items[index];
+      if (checked[index]) {
+        item.classList.add('checked');
+        item.setAttribute('aria-checked', 'true');
+      } else {
+        item.classList.remove('checked');
+        item.setAttribute('aria-checked', 'false');
+      }
+      update();
+    }
+ 
+    items.forEach(function (item) {
+      item.addEventListener('click', function () {
+        toggle(parseInt(this.getAttribute('data-index')));
+      });
+      item.addEventListener('keydown', function (e) {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          toggle(parseInt(this.getAttribute('data-index')));
+        }
+      });
+    });
+ 
+    resetBtn.addEventListener('click', function () {
+      checked = [false, false, false, false, false];
+      items.forEach(function (item) {
+        item.classList.remove('checked');
+        item.setAttribute('aria-checked', 'false');
+      });
+      update();
+    });
+  })();
+</script>
+</body>
+</html>
